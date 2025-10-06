@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Tasks{% endblock %}
+{% block content %}
+<h4 class="mb-3">Tasks</h4>
+
+{# Only Managers can add tasks #}
+{% if user.role == "Manager" %}
+<form class="row g-2 mb-3" method="post" action="/tasks/create">
+  <div class="col-md-2">
+    <select name="project_id" class="form-select" required>
+      <option value="" disabled selected>Select Project</option>
+      {% for p in projects %}<option value="{{ p.project_id }}">{{ p.project_name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3"><input class="form-control" name="task_name" placeholder="Task name" required></div>
+  <div class="col-md-3"><input class="form-control" name="description" placeholder="Description"></div>
+  <div class="col-md-2"><input class="form-control" type="date" name="due_date"></div>
+  <div class="col-md-1">
+    <select name="status" class="form-select"><option>Pending</option><option>In Progress</option><option>Completed</option></select>
+  </div>
+  <div class="col-md-1"><button class="btn btn-primary w-100">Add</button></div>
+</form>
+{% endif %}
+
+<table class="table table-hover">
+  <thead><tr><th>ID</th><th>Project</th><th>Name</th><th>Status</th><th>Due</th><th></th></tr></thead>
+  <tbody>
+  {% for t in tasks %}
+    <tr>
+      <td>{{ t.task_id }}</td>
+      <td>{{ t.project.project_name if t.project else t.project_id }}</td>
+      <td>{{ t.task_name }}</td>
+      <td>
+        {# Managers & Developers can change status; others see text #}
+        {% if user.role in ["Manager","Developer"] %}
+        <form method="post" action="/tasks/{{ t.task_id }}/status" class="d-flex gap-2">
+          <select name="status_val" class="form-select form-select-sm">
+            {% for s in ["Pending","In Progress","Completed"] %}
+              <option {% if t.status==s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn btn-sm btn-outline-primary">Save</button>
+        </form>
+        {% else %}
+          {{ t.status }}
+        {% endif %}
+      </td>
+      <td>{{ t.due_date or "-" }}</td>
+      <td class="text-end">
+        {# Only Managers can delete #}
+        {% if user.role == "Manager" %}
+        <form class="d-inline" method="post" action="/tasks/{{ t.task_id }}/delete" onsubmit="return confirm('Delete task {{ t.task_name }}?')">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

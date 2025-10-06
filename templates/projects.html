@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>Projects</h4>
+  {% if user.role == "Manager" %}
+  <form class="d-flex gap-2" method="post" action="/projects/create">
+    <input class="form-control" name="project_name" placeholder="Project name" required>
+    <input class="form-control" name="description" placeholder="Description">
+    <input class="form-control" type="date" name="start_date">
+    <input class="form-control" type="date" name="end_date">
+    <select class="form-select" name="status">
+      <option>Active</option><option>On Hold</option><option>Completed</option>
+    </select>
+    <button class="btn btn-primary">Add</button>
+  </form>
+  {% endif %}
+</div>
+
+<table class="table table-striped align-middle">
+  <thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Dates</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>
+  {% for p in projects %}
+    <tr>
+      <td>{{ p.project_id }}</td>
+      <td>{{ p.project_name }}</td>
+      <td>{{ p.status }}</td>
+      <td>{{ p.start_date }} → {{ p.end_date }}</td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-secondary" href="/tasks?project_id={{ p.project_id }}">View Tasks</a>
+        {% if user.role == "Manager" %}
+        <form class="d-inline" method="post" action="/projects/{{ p.project_id }}/delete" onsubmit="return confirm('Delete project {{ p.project_name }}?')">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

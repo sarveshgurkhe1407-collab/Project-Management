@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Teams{% endblock %}
+{% block content %}
+<h4 class="mb-3">Team Assignments</h4>
+
+{% if user.role == "Manager" %}
+<form class="row g-2 mb-3" method="post" action="/teams/create">
+  <div class="col-md-3">
+    <select name="project_id" class="form-select" required>
+      <option value="" disabled selected>Project</option>
+      {% for p in projects %}<option value="{{ p.project_id }}">{{ p.project_name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select name="user_id" class="form-select" required>
+      <option value="" disabled selected>User</option>
+      {% for u in users %}<option value="{{ u.user_id }}">{{ u.name }} ({{ u.role }})</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3"><input class="form-control" name="role_in_project" placeholder="Role in project" required></div>
+  <div class="col-md-3"><button class="btn btn-primary w-100">Assign</button></div>
+</form>
+{% else %}
+<p class="text-muted small">Only Managers can assign team members.</p>
+{% endif %}
+
+<table class="table table-striped align-middle">
+  <thead><tr><th>ID</th><th>Project</th><th>User</th><th>Role</th></tr></thead>
+  <tbody>
+    {% for t in teams %}
+      <tr>
+        <td>{{ t.team_id }}</td>
+        <td>{{ t.project.project_name if t.project else t.project_id }}</td>
+        <td>{{ t.user.name if t.user else t.user_id }}</td>
+        <td>{{ t.role_in_project }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-3"><div class="card text-center"><div class="card-body">
+    <h6 class="text-muted">Projects</h6><h2>{{ project_count }}</h2>
+  </div></div></div>
+  <div class="col-md-3"><div class="card text-center"><div class="card-body">
+    <h6 class="text-muted">Tasks</h6><h2>{{ task_count }}</h2>
+  </div></div></div>
+  <div class="col-md-3"><div class="card text-center"><div class="card-body">
+    <h6 class="text-muted">Pending</h6><h2>{{ pending }}</h2>
+  </div></div></div>
+  <div class="col-md-3"><div class="card text-center"><div class="card-body">
+    <h6 class="text-muted">Completed</h6><h2>{{ completed }}</h2>
+  </div></div></div>
+</div>
+
+<div class="card mt-4">
+  <div class="card-header">Latest Progress</div>
+  <ul class="list-group list-group-flush">
+    {% for p in latest_updates %}
+      <li class="list-group-item">
+        <strong>#{{ p.task_id }}</strong> — {{ p.update_text }}
+        <small class="text-muted float-end">{{ p.update_date.strftime("%Y-%m-%d %H:%M") }}</small>
+      </li>
+    {% else %}
+      <li class="list-group-item text-muted">No updates yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}
